@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="/" class="text-decoration-none text-muted">
+            ← Voltar para produtos
+        </a>
+        <h2 class="fw-bold mt-2">{{ product.name }}</h2>
+    </div>
+    <a href="{{ product.url }}" target="_blank" class="btn btn-outline-light">
+        <i class="fa-solid fa-external-link-alt"></i> Ver no site
+    </a>
+</div>
+
+<div class="card border-0 shadow mb-5" style="background: var(--card);">
+    <div class="card-body p-4">
+        <canvas id="priceChart" height="120"></canvas>
+    </div>
+</div>
+
+<h5 class="mb-3">Histórico Completo</h5>
+<div class="table-responsive">
+    <table class="table table-dark table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Data e Hora</th>
+                <th>Preço</th>
+                <th>Disponibilidade</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for h in product.history|reverse %}
+            <tr>
+                <td>{{ h.scraped_at.strftime('%d/%m/%Y às %H:%M') }}</td>
+                <td class="fw-bold fs-5">R$ {{ "%.2f"|format(h.price) }}</td>
+                <td>
+                    <span class="badge {% if 'estoque' in h.availability.lower() %}bg-success{% else %}bg-danger{% endif %}">
+                        {{ h.availability }}
+                    </span>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    const ctx = document.getElementById('priceChart');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ dates|tojson }},
+            datasets: [{
+                label: 'Preço (R$)',
+                data: {{ prices|tojson }},
+                borderColor: '#00d4aa',
+                backgroundColor: 'rgba(0, 212, 170, 0.1)',
+                tension: 0.4,
+                borderWidth: 3,
+                pointRadius: 4,
+                pointHoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: { mode: 'index', intersect: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.08)' },
+                    ticks: { color: '#888' }
+                },
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.08)' },
+                    ticks: { color: '#888' }
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-end">
+            <div>
+                <h1 class="display-5 fw-bold mb-1">Meus Produtos Monitorados</h1>
+                <p class="text-muted lead">Acompanhe variações de preço em tempo real</p>
+            </div>
+            <div>
+                <a href="/add" class="btn btn-lg btn-success px-5 py-3 rounded-pill shadow-sm">
+                    <i class="fa-solid fa-plus me-2"></i> Novo Produto
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if products %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for p in products %}
+    <div class="col">
+        <div class="card h-100 border-0 shadow-sm overflow-hidden" style="background: var(--card);">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h5 class="card-title fw-semibold text-white mb-0 line-clamp-2" style="height: 52px;">
+                        {{ p.name }}
+                    </h5>
+                    <span class="badge bg-success fs-6 px-3 py-2">
+                        R$ {{ "%.2f"|format(p.last_price) }}
+                    </span>
+                </div>
+
+                <a href="{{ p.url }}" target="_blank" class="text-decoration-none text-muted small d-block mb-3">
+                    <i class="fa-solid fa-link"></i> {{ p.url[:45] }}...
+                </a>
+
+                <div class="d-flex justify-content-between text-sm">
+                    <div>
+                        <span class="text-muted">Status:</span><br>
+                        <strong class="{% if p.history and p.history[-1].availability == 'Em estoque' %}text-success{% else %}text-danger{% endif %}">
+                            {{ p.history[-1].availability if p.history else '—' }}
+                        </strong>
+                    </div>
+                    <div class="text-end">
+                        <span class="text-muted">Última coleta:</span><br>
+                        <strong class="text-white">
+                            {{ p.history[-1].scraped_at.strftime('%d/%m %H:%M') if p.history else 'Nunca' }}
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-transparent border-0 pt-0 pb-4 px-4">
+                <a href="/history/{{ p.id }}" class="btn btn-outline-light w-100 rounded-pill py-2">
+                    <i class="fa-solid fa-chart-line me-2"></i> Ver Histórico e Gráfico
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="fa-solid fa-box-open fa-4x text-muted mb-4"></i>
+    <h3 class="text-muted">Nenhum produto cadastrado ainda</h3>
+    <a href="/add" class="btn btn-success btn-lg mt-3">Adicionar Primeiro Produto</a>
+</div>
+{% endif %}
+
+{% endblock %}
