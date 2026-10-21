@@ -131,6 +131,6 @@ Recomendado não deixar abaixo de 30 minutos para evitar bloqueios
 Este projeto é open-source e está sob a licença MIT.
 
 👨‍💻 Desenvolvido por
-Mateus Oliveira
+Mateus Henrique Rodrigues
 Desenvolvedor Full Stack & Mobile
 Santa Isabel - SP, Brasil
